@@ -1,6 +1,7 @@
 mod cli;
 mod config;
 mod error;
+mod optimize;
 mod providers;
 
 use anyhow::Result;
