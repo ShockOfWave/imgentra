@@ -32,10 +32,17 @@ pub async fn generate_image(
             .template("{spinner:.green} {msg}")
             .expect("Invalid spinner template"),
     );
-    spinner.set_message(format!("Generating image with {} ({})...", provider.name(), model));
+    spinner.set_message(format!(
+        "Generating image with {} ({})...",
+        provider.name(),
+        model
+    ));
     spinner.enable_steady_tick(Duration::from_millis(100));
 
-    let response = provider.generate(&request).await.context("Image generation failed")?;
+    let response = provider
+        .generate(&request)
+        .await
+        .context("Image generation failed")?;
 
     spinner.finish_with_message("Image generated!");
 
@@ -43,10 +50,7 @@ pub async fn generate_image(
     let output_path = if let Some(path) = &options.output {
         path.clone()
     } else {
-        let dir = options
-            .default_output_dir
-            .as_deref()
-            .unwrap_or(".");
+        let dir = options.default_output_dir.as_deref().unwrap_or(".");
         let timestamp = Local::now().format("%Y%m%d_%H%M%S");
         PathBuf::from(dir).join(format!("imgentra_{}.{}", timestamp, response.format))
     };

@@ -1,8 +1,8 @@
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 use async_trait::async_trait;
 use base64::Engine;
 use reqwest::Client;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::time::Duration;
 
 use super::{ImageProvider, ImageRequest, ImageResponse};
@@ -99,10 +99,7 @@ impl ImageProvider for OpenRouterImage {
         let data_url = resp_body["choices"][0]["message"]["images"][0]["image_url"]["url"]
             .as_str()
             .ok_or_else(|| {
-                anyhow::anyhow!(
-                    "OpenRouter: missing image data in response: {}",
-                    resp_body
-                )
+                anyhow::anyhow!("OpenRouter: missing image data in response: {}", resp_body)
             })?;
 
         let (data, format) = parse_data_url(data_url)?;

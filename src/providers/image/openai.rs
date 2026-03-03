@@ -1,8 +1,8 @@
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 use async_trait::async_trait;
 use base64::Engine;
 use reqwest::Client;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::time::Duration;
 
 use super::{ImageProvider, ImageRequest, ImageResponse};
@@ -42,10 +42,7 @@ impl ImageProvider for OpenAiImage {
             &request.model
         };
 
-        let size = request
-            .size
-            .as_deref()
-            .unwrap_or("1024x1024");
+        let size = request.size.as_deref().unwrap_or("1024x1024");
 
         let body = json!({
             "model": model,
@@ -73,11 +70,9 @@ impl ImageProvider for OpenAiImage {
             bail!("OpenAI API error ({}): {}", status, err_msg);
         }
 
-        let b64_json = resp_body["data"][0]["b64_json"]
-            .as_str()
-            .ok_or_else(|| {
-                anyhow::anyhow!("OpenAI: missing b64_json in response: {}", resp_body)
-            })?;
+        let b64_json = resp_body["data"][0]["b64_json"].as_str().ok_or_else(|| {
+            anyhow::anyhow!("OpenAI: missing b64_json in response: {}", resp_body)
+        })?;
 
         let data = base64::engine::general_purpose::STANDARD.decode(b64_json)?;
 

@@ -8,6 +8,7 @@ use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[allow(dead_code)]
 pub struct ModelInfo {
     pub id: String,
     pub name: String,
@@ -18,6 +19,7 @@ pub struct ImageRequest {
     pub prompt: String,
     pub model: String,
     pub size: Option<String>,
+    #[allow(dead_code)]
     pub count: u32,
 }
 

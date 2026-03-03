@@ -77,22 +77,21 @@ impl AppConfig {
     /// Get API key for a provider, checking env var first, then config file.
     /// Env var format: IMGENTRA_<PROVIDER>_API_KEY (e.g. IMGENTRA_OPENAI_API_KEY)
     pub fn get_api_key(&self, provider: &str) -> Option<String> {
-        let env_key = format!("IMGENTRA_{}_API_KEY", provider.to_uppercase().replace('-', "_"));
-        if let Ok(val) = std::env::var(&env_key) {
-            if !val.is_empty() {
-                return Some(val);
-            }
+        let env_key = format!(
+            "IMGENTRA_{}_API_KEY",
+            provider.to_uppercase().replace('-', "_")
+        );
+        if let Ok(val) = std::env::var(&env_key)
+            && !val.is_empty()
+        {
+            return Some(val);
         }
-        self.providers
-            .get(provider)
-            .and_then(|p| p.api_key.clone())
+        self.providers.get(provider).and_then(|p| p.api_key.clone())
     }
 
+    #[allow(dead_code)]
     pub fn get_provider_config(&self, provider: &str) -> ProviderConfig {
-        self.providers
-            .get(provider)
-            .cloned()
-            .unwrap_or_default()
+        self.providers.get(provider).cloned().unwrap_or_default()
     }
 
     /// Mask an API key for display: "sk-abc...xyz"

@@ -1,7 +1,7 @@
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 use async_trait::async_trait;
 use reqwest::Client;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::time::Duration;
 
 use super::{ImageProvider, ImageRequest, ImageResponse};
@@ -79,11 +79,9 @@ impl ImageProvider for ReplicateImage {
         }
 
         // output is an array of URLs; take the first one
-        let image_url = resp_body["output"][0]
-            .as_str()
-            .ok_or_else(|| {
-                anyhow::anyhow!("Replicate: missing output URL in response: {}", resp_body)
-            })?;
+        let image_url = resp_body["output"][0].as_str().ok_or_else(|| {
+            anyhow::anyhow!("Replicate: missing output URL in response: {}", resp_body)
+        })?;
 
         // Download the image from the URL
         let image_resp = self.client.get(image_url).send().await?;

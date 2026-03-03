@@ -37,6 +37,7 @@ pub struct ChatOptions {
 }
 
 #[async_trait]
+#[allow(dead_code)]
 pub trait LlmProvider: Send + Sync {
     fn name(&self) -> &str;
     fn default_model(&self) -> &str;

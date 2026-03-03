@@ -1,10 +1,10 @@
 pub mod questions;
 
 use anyhow::{Context, Result};
-use dialoguer::{theme::ColorfulTheme, Input, Select};
+use dialoguer::{Input, Select, theme::ColorfulTheme};
 
 use crate::providers::llm::{ChatOptions, LlmProvider, Message};
-use questions::{ask_wizard_questions, WizardAnswers};
+use questions::{WizardAnswers, ask_wizard_questions};
 
 fn build_system_prompt(target_model: &str) -> String {
     format!(
@@ -65,28 +65,26 @@ pub async fn optimize_prompt(
         .context("Failed to optimize prompt")?;
 
     // Let user review the result
-    loop {
-        println!("  Optimized prompt:\n");
-        println!("  {}\n", optimized.trim());
+    println!("  Optimized prompt:\n");
+    println!("  {}\n", optimized.trim());
 
-        let actions = &["Use this prompt", "Edit manually", "Cancel"];
-        let idx = Select::with_theme(&ColorfulTheme::default())
-            .with_prompt("What would you like to do?")
-            .items(actions)
-            .default(0)
-            .interact()?;
+    let actions = &["Use this prompt", "Edit manually", "Cancel"];
+    let idx = Select::with_theme(&ColorfulTheme::default())
+        .with_prompt("What would you like to do?")
+        .items(actions)
+        .default(0)
+        .interact()?;
 
-        match idx {
-            0 => return Ok(optimized.trim().to_string()),
-            1 => {
-                let edited: String = Input::with_theme(&ColorfulTheme::default())
-                    .with_prompt("Edit the prompt")
-                    .with_initial_text(optimized.trim())
-                    .interact_text()?;
-                return Ok(edited);
-            }
-            2 => anyhow::bail!("Optimization cancelled"),
-            _ => unreachable!(),
+    match idx {
+        0 => Ok(optimized.trim().to_string()),
+        1 => {
+            let edited: String = Input::with_theme(&ColorfulTheme::default())
+                .with_prompt("Edit the prompt")
+                .with_initial_text(optimized.trim())
+                .interact_text()?;
+            Ok(edited)
         }
+        2 => anyhow::bail!("Optimization cancelled"),
+        _ => unreachable!(),
     }
 }

@@ -1,11 +1,12 @@
 use anyhow::Result;
-use dialoguer::{theme::ColorfulTheme, Input, Select};
+use dialoguer::{Input, Select, theme::ColorfulTheme};
 
-use super::{AppConfig, ProviderConfig};
+use super::AppConfig;
 
 const IMAGE_PROVIDERS: &[&str] = &["openrouter", "openai", "stability", "replicate"];
 const LLM_PROVIDERS: &[&str] = &["openai", "anthropic", "google", "openrouter"];
 
+#[allow(dead_code)]
 pub fn run_setup_wizard(config: &mut AppConfig) -> Result<()> {
     println!("\n  Welcome to imgentra setup!\n");
 
@@ -22,11 +23,7 @@ pub fn run_setup_wizard(config: &mut AppConfig) -> Result<()> {
     let api_key: String = Input::with_theme(&ColorfulTheme::default())
         .with_prompt(format!("API key for {}", image_provider))
         .interact_text()?;
-    config
-        .providers
-        .entry(image_provider)
-        .or_insert_with(ProviderConfig::default)
-        .api_key = Some(api_key);
+    config.providers.entry(image_provider).or_default().api_key = Some(api_key);
 
     // Select default LLM provider
     let idx = Select::with_theme(&ColorfulTheme::default())
@@ -38,20 +35,16 @@ pub fn run_setup_wizard(config: &mut AppConfig) -> Result<()> {
     config.defaults.llm_provider = Some(llm_provider.clone());
 
     // Set API key for LLM provider (if different from image provider)
-    if !config
+    if config
         .providers
         .get(&llm_provider)
         .and_then(|p| p.api_key.as_ref())
-        .is_some_and(|k| !k.is_empty())
+        .is_none_or(|k| k.is_empty())
     {
         let api_key: String = Input::with_theme(&ColorfulTheme::default())
             .with_prompt(format!("API key for {}", llm_provider))
             .interact_text()?;
-        config
-            .providers
-            .entry(llm_provider)
-            .or_insert_with(ProviderConfig::default)
-            .api_key = Some(api_key);
+        config.providers.entry(llm_provider).or_default().api_key = Some(api_key);
     }
 
     config.save()?;

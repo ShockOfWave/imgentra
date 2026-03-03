@@ -1,7 +1,7 @@
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 use async_trait::async_trait;
 use reqwest::Client;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::time::Duration;
 
 use super::{ChatOptions, LlmProvider, Message};
@@ -99,9 +99,7 @@ impl LlmProvider for AnthropicLlm {
 
         let content = resp_body["content"][0]["text"]
             .as_str()
-            .ok_or_else(|| {
-                anyhow::anyhow!("Anthropic: missing text in response: {}", resp_body)
-            })?;
+            .ok_or_else(|| anyhow::anyhow!("Anthropic: missing text in response: {}", resp_body))?;
 
         Ok(content.to_string())
     }

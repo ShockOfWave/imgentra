@@ -1,4 +1,4 @@
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 
 use super::AppConfig;
 use crate::cli::ConfigSetArgs;
@@ -51,11 +51,19 @@ pub fn handle_show(config: &AppConfig) -> Result<()> {
     println!("  [defaults]");
     println!(
         "    image_provider = {:?}",
-        config.defaults.image_provider.as_deref().unwrap_or("(not set)")
+        config
+            .defaults
+            .image_provider
+            .as_deref()
+            .unwrap_or("(not set)")
     );
     println!(
         "    llm_provider   = {:?}",
-        config.defaults.llm_provider.as_deref().unwrap_or("(not set)")
+        config
+            .defaults
+            .llm_provider
+            .as_deref()
+            .unwrap_or("(not set)")
     );
     println!(
         "    output_dir     = {:?}",

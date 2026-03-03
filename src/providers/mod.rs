@@ -1,7 +1,7 @@
 pub mod image;
 pub mod llm;
 
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 
 use crate::config::AppConfig;
 
@@ -22,7 +22,10 @@ pub fn create_image_provider(
         "openai" => Ok(Box::new(image::openai::OpenAiImage::new(api_key))),
         "stability" => Ok(Box::new(image::stability::StabilityImage::new(api_key))),
         "replicate" => Ok(Box::new(image::replicate::ReplicateImage::new(api_key))),
-        _ => bail!("Unknown image provider: '{}'. Available: openrouter, openai, stability, replicate", name),
+        _ => bail!(
+            "Unknown image provider: '{}'. Available: openrouter, openai, stability, replicate",
+            name
+        ),
     }
 }
 
@@ -43,6 +46,9 @@ pub fn create_llm_provider(
         "anthropic" => Ok(Box::new(llm::anthropic::AnthropicLlm::new(api_key))),
         "google" => Ok(Box::new(llm::google::GoogleLlm::new(api_key))),
         "openrouter" => Ok(Box::new(llm::openrouter::OpenRouterLlm::new(api_key))),
-        _ => bail!("Unknown LLM provider: '{}'. Available: openai, anthropic, google, openrouter", name),
+        _ => bail!(
+            "Unknown LLM provider: '{}'. Available: openai, anthropic, google, openrouter",
+            name
+        ),
     }
 }
