@@ -1,3 +1,4 @@
+pub mod commands;
 pub mod wizard;
 
 use anyhow::{Context, Result};
