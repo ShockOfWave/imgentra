@@ -1,6 +1,7 @@
 mod cli;
 mod config;
 mod error;
+mod providers;
 
 use anyhow::Result;
 use clap::Parser;
