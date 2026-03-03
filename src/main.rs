@@ -15,6 +15,9 @@ async fn main() -> Result<()> {
 
     match (&cli.command, &cli.prompt) {
         (Some(Commands::Config(args)), _) => handle_config(&args.action)?,
+        (Some(Commands::Models(args)), _) => {
+            providers::list_models(args.provider.as_deref())?
+        }
         (Some(Commands::Optimize(args)), _) => {
             handle_optimize_and_generate(&args.prompt, args.llm_model.as_deref(), &cli.globals)
                 .await?

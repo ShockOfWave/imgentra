@@ -49,6 +49,9 @@ pub enum Commands {
 
     /// Manage configuration
     Config(ConfigArgs),
+
+    /// List available models for each provider
+    Models(ModelsArgs),
 }
 
 #[derive(Args)]
@@ -59,6 +62,12 @@ pub struct OptimizeArgs {
     /// LLM model to use for optimization
     #[arg(long)]
     pub llm_model: Option<String>,
+}
+
+#[derive(Args)]
+pub struct ModelsArgs {
+    /// Filter by provider name (e.g., openrouter, openai)
+    pub provider: Option<String>,
 }
 
 #[derive(Args)]
