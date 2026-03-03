@@ -93,8 +93,7 @@ pub fn handle_show(config: &AppConfig) -> Result<()> {
 }
 
 pub fn handle_reset() -> Result<()> {
-    let config = AppConfig::default();
-    config.save()?;
+    AppConfig::save_template()?;
     println!("Configuration reset to defaults.");
     Ok(())
 }

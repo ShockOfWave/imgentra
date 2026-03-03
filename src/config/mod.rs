@@ -7,6 +7,77 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 
+/// Default config template with all available options commented out.
+/// Written on first run and on `config reset`.
+const CONFIG_TEMPLATE: &str = r#"# imgentra configuration
+# Docs: https://github.com/ShockOfWave/imgentra
+
+# ── Defaults ────────────────────────────────────────────────────────
+[defaults]
+# Default image generation provider.
+# Available: openrouter, openai, stability, replicate
+image_provider = "openrouter"
+
+# Default LLM provider used for prompt optimization.
+# Available: openai, anthropic, google, openrouter
+llm_provider = "openai"
+
+# Default directory for generated images. "." means current working directory.
+# output_dir = "."
+
+# ── OpenRouter ──────────────────────────────────────────────────────
+# Supports Flux, Stable Diffusion, and many other models via a unified API.
+# Get your key at https://openrouter.ai/keys
+[providers.openrouter]
+# api_key = "sk-or-..."
+# default_model = "black-forest-labs/flux-1.1-pro"
+
+# ── OpenAI ──────────────────────────────────────────────────────────
+# DALL-E 3, GPT Image, and GPT models for prompt optimization.
+# Get your key at https://platform.openai.com/api-keys
+[providers.openai]
+# api_key = "sk-..."
+# default_image_model = "dall-e-3"
+# default_llm_model = "gpt-4o-mini"
+
+# ── Anthropic ───────────────────────────────────────────────────────
+# Claude models for prompt optimization.
+# Get your key at https://console.anthropic.com/settings/keys
+[providers.anthropic]
+# api_key = "sk-ant-..."
+# default_model = "claude-sonnet-4-20250514"
+
+# ── Google ──────────────────────────────────────────────────────────
+# Gemini models for prompt optimization.
+# Get your key at https://aistudio.google.com/apikey
+[providers.google]
+# api_key = "AIza..."
+# default_model = "gemini-2.0-flash"
+
+# ── Stability AI ────────────────────────────────────────────────────
+# Stable Image Ultra, Core, and SD3.
+# Get your key at https://platform.stability.ai/account/keys
+[providers.stability]
+# api_key = "sk-..."
+# default_model = "stable-image-ultra"
+
+# ── Replicate ───────────────────────────────────────────────────────
+# Flux Schnell, SDXL, and community models.
+# Get your key at https://replicate.com/account/api-tokens
+[providers.replicate]
+# api_key = "r8_..."
+# default_model = "black-forest-labs/flux-schnell"
+
+# ── Environment variables ───────────────────────────────────────────
+# API keys can also be set via environment variables (they take priority):
+#   IMGENTRA_OPENROUTER_API_KEY
+#   IMGENTRA_OPENAI_API_KEY
+#   IMGENTRA_ANTHROPIC_API_KEY
+#   IMGENTRA_GOOGLE_API_KEY
+#   IMGENTRA_STABILITY_API_KEY
+#   IMGENTRA_REPLICATE_API_KEY
+"#;
+
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct AppConfig {
     #[serde(default)]
@@ -56,6 +127,8 @@ impl AppConfig {
     pub fn load() -> Result<Self> {
         let path = Self::config_path()?;
         if !path.exists() {
+            // Create the template config on first run
+            Self::save_template()?;
             return Ok(Self::default());
         }
         let content = fs::read_to_string(&path)
@@ -71,6 +144,16 @@ impl AppConfig {
         }
         let content = toml::to_string_pretty(self)?;
         fs::write(&path, content)?;
+        Ok(())
+    }
+
+    /// Write the default config template with all options documented and commented out.
+    pub fn save_template() -> Result<()> {
+        let path = Self::config_path()?;
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::write(&path, CONFIG_TEMPLATE)?;
         Ok(())
     }
 
